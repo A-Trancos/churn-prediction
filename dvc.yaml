@@ -1,0 +1,47 @@
+stages:
+  prepare:
+    cmd: python -m churn.data
+    deps:
+      - src/churn/data.py
+      - data/raw/telco_churn.csv
+    outs:
+      - data/processed/train.parquet
+      - data/processed/test.parquet
+
+  featurize:
+    cmd: python -m churn.features
+    deps:
+      - src/churn/features.py
+      - data/processed/train.parquet
+      - data/processed/test.parquet
+    outs:
+      - data/processed/train_features.parquet
+      - data/processed/test_features.parquet
+
+  train:
+    cmd: python -m churn.train
+    deps:
+      - src/churn/train.py
+      - data/processed/train_features.parquet
+      - params.yaml
+    params:
+      - model.n_estimators
+      - model.max_depth
+      - model.learning_rate
+    outs:
+      - models/model.pkl
+    metrics:
+      - reports/metrics.json:
+          cache: false
+
+  evaluate:
+    cmd: python -m churn.evaluate
+    deps:
+      - src/churn/evaluate.py
+      - models/model.pkl
+      - data/processed/test_features.parquet
+    outs:
+      - reports/figures/confusion_matrix.png:
+          cache: false
+      - reports/figures/roc_curve.png:
+          cache: false
