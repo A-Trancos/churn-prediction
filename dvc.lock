@@ -1,0 +1,99 @@
+schema: '2.0'
+stages:
+  prepare:
+    cmd: python -m churn.data
+    deps:
+    - path: data/raw/telco_churn.csv
+      hash: md5
+      md5: 0f9de68e012bd3aed5fa7cdc9fc421af
+      size: 977501
+    - path: src/churn/data.py
+      hash: md5
+      md5: dfecd7679b1ee83b7c8d25c67e0dfb9d
+      size: 1098
+    outs:
+    - path: data/processed/test.parquet
+      hash: md5
+      md5: af2d863128c9a8acb2f587f08842b22e
+      size: 32853
+    - path: data/processed/train.parquet
+      hash: md5
+      md5: f665a8d4c5c0cf8ceb6f5f983d0984e7
+      size: 87011
+  featurize:
+    cmd: python -m churn.features
+    deps:
+    - path: data/processed/test.parquet
+      hash: md5
+      md5: af2d863128c9a8acb2f587f08842b22e
+      size: 32853
+    - path: data/processed/train.parquet
+      hash: md5
+      md5: f665a8d4c5c0cf8ceb6f5f983d0984e7
+      size: 87011
+    - path: src/churn/features.py
+      hash: md5
+      md5: 9802b0e35849b72c6811b5f50b9da97a
+      size: 809
+    outs:
+    - path: data/processed/test_features.parquet
+      hash: md5
+      md5: ecd670a0a18219d5893f7f6340d44aa1
+      size: 39356
+    - path: data/processed/train_features.parquet
+      hash: md5
+      md5: ed832d1de3fefaf56257646999f7a15a
+      size: 93649
+  train:
+    cmd: python -m churn.train
+    deps:
+    - path: data/processed/train_features.parquet
+      hash: md5
+      md5: ed832d1de3fefaf56257646999f7a15a
+      size: 93649
+    - path: params.yaml
+      hash: md5
+      md5: c10f1d872ca488eece45bcd2f58de2c0
+      size: 126
+    - path: src/churn/train.py
+      hash: md5
+      md5: 50fe8d80d1bc177289303b77701f661c
+      size: 1480
+    params:
+      params.yaml:
+        model.learning_rate: 0.1
+        model.max_depth: 5
+        model.n_estimators: 100
+    outs:
+    - path: models/model.pkl
+      hash: md5
+      md5: e45569d1cec9c9e28a921752a3f9c2ba
+      size: 430882
+    - path: reports/metrics.json
+      hash: md5
+      md5: 458c7698bbcf1fae9e848a9edd651b93
+      size: 75
+  evaluate:
+    cmd: python -m churn.evaluate
+    deps:
+    - path: data/processed/test_features.parquet
+      hash: md5
+      md5: ecd670a0a18219d5893f7f6340d44aa1
+      size: 39356
+    - path: models/model.pkl
+      hash: md5
+      md5: e45569d1cec9c9e28a921752a3f9c2ba
+      size: 430882
+    - path: src/churn/evaluate.py
+      hash: md5
+      md5: 09d02e719e9424db00afa5a6aeb41368
+      size: 983
+    outs:
+    - path: reports/figures/confusion_matrix.png
+      hash: md5
+      md5: e48bb507fb0b39d8a994cdee472ef06e
+      size: 16404
+    - path: reports/figures/roc_curve.png
+      hash: md5
+      md5: 0a3b20616a252c2a59d7e93bf8e64b91
+      size: 24584
