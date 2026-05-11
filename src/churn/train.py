@@ -1,4 +1,5 @@
 import json
+import logging
 import pickle
 from pathlib import Path
 
@@ -8,6 +9,8 @@ import pandas as pd
 import yaml
 from sklearn.ensemble import GradientBoostingClassifier
 from sklearn.metrics import f1_score, roc_auc_score
+
+logger = logging.getLogger(__name__)
 
 
 def load_params() -> dict:
@@ -21,6 +24,7 @@ def train() -> None:
 
     X_train = pd.read_parquet("data/processed/train_features.parquet")
     y_train = X_train.pop("Churn")
+    logger.info("Training on %d samples, %d features", len(X_train), X_train.shape[1])
 
     mlflow.set_experiment("churn-prediction")
 
@@ -39,6 +43,11 @@ def train() -> None:
             "train_roc_auc": roc_auc_score(y_train, y_proba),
         }
         mlflow.log_metrics(metrics)
+        logger.info(
+            "train_f1=%.4f  train_roc_auc=%.4f",
+            metrics["train_f1"],
+            metrics["train_roc_auc"],
+        )
 
         mlflow.sklearn.log_model(
             model,
@@ -54,6 +63,11 @@ def train() -> None:
     with open("reports/metrics.json", "w") as f:
         json.dump(metrics, f, indent=2)
 
+    logger.info("Model and metrics saved")
+
 
 if __name__ == "__main__":
+    logging.basicConfig(
+        level=logging.INFO, format="%(levelname)s %(name)s: %(message)s"
+    )
     train()

@@ -1,3 +1,4 @@
+import logging
 import pickle
 from pathlib import Path
 
@@ -9,6 +10,8 @@ from sklearn.metrics import (
     confusion_matrix,
 )
 
+logger = logging.getLogger(__name__)
+
 
 def evaluate() -> None:
     with open("models/model.pkl", "rb") as f:
@@ -16,6 +19,7 @@ def evaluate() -> None:
 
     X_test = pd.read_parquet("data/processed/test_features.parquet")
     y_test = X_test.pop("Churn")
+    logger.info("Evaluating on %d samples", len(X_test))
 
     y_pred = model.predict(X_test)
     y_proba = model.predict_proba(X_test)[:, 1]
@@ -32,8 +36,11 @@ def evaluate() -> None:
     plt.savefig("reports/figures/roc_curve.png", bbox_inches="tight")
     plt.close()
 
-    print("Evaluation artefacts saved.")
+    logger.info("Evaluation artefacts saved")
 
 
 if __name__ == "__main__":
+    logging.basicConfig(
+        level=logging.INFO, format="%(levelname)s %(name)s: %(message)s"
+    )
     evaluate()

@@ -9,56 +9,56 @@ stages:
       size: 977501
     - path: src/churn/data.py
       hash: md5
-      md5: dfecd7679b1ee83b7c8d25c67e0dfb9d
-      size: 1098
+      md5: 120b0c2b0413b725cb5402122c5fc3b6
+      size: 1526
     outs:
     - path: data/processed/test.parquet
       hash: md5
-      md5: af2d863128c9a8acb2f587f08842b22e
-      size: 32853
+      md5: 65f761cc2484fd6be5fdabb73d959baf
+      size: 32691
     - path: data/processed/train.parquet
       hash: md5
-      md5: f665a8d4c5c0cf8ceb6f5f983d0984e7
-      size: 87011
+      md5: 9fe2f7f73aada9425bb8b5d8b6d0e892
+      size: 87078
   featurize:
     cmd: python -m churn.features
     deps:
     - path: data/processed/test.parquet
       hash: md5
-      md5: af2d863128c9a8acb2f587f08842b22e
-      size: 32853
+      md5: 65f761cc2484fd6be5fdabb73d959baf
+      size: 32691
     - path: data/processed/train.parquet
       hash: md5
-      md5: f665a8d4c5c0cf8ceb6f5f983d0984e7
-      size: 87011
+      md5: 9fe2f7f73aada9425bb8b5d8b6d0e892
+      size: 87078
     - path: src/churn/features.py
       hash: md5
-      md5: 9802b0e35849b72c6811b5f50b9da97a
-      size: 809
+      md5: 87e880f68540c6f646771b32b59ea613
+      size: 1590
     outs:
     - path: data/processed/test_features.parquet
       hash: md5
-      md5: ecd670a0a18219d5893f7f6340d44aa1
-      size: 39356
+      md5: a476944b7383bf6d77e13ab38fe697ba
+      size: 39210
     - path: data/processed/train_features.parquet
       hash: md5
-      md5: ed832d1de3fefaf56257646999f7a15a
-      size: 93649
+      md5: 45b6628dfe7c357580ad45f678cd2329
+      size: 93751
   train:
     cmd: python -m churn.train
     deps:
     - path: data/processed/train_features.parquet
       hash: md5
-      md5: ed832d1de3fefaf56257646999f7a15a
-      size: 93649
+      md5: 45b6628dfe7c357580ad45f678cd2329
+      size: 93751
     - path: params.yaml
       hash: md5
-      md5: c10f1d872ca488eece45bcd2f58de2c0
-      size: 126
+      md5: 6c09cfb14c2d8d6cca16430de48aa745
+      size: 145
     - path: src/churn/train.py
       hash: md5
-      md5: 50fe8d80d1bc177289303b77701f661c
-      size: 1480
+      md5: 35f59bd3871e4b311269d8cc02f3c48c
+      size: 1919
     params:
       params.yaml:
         model.learning_rate: 0.1
@@ -67,33 +67,33 @@ stages:
     outs:
     - path: models/model.pkl
       hash: md5
-      md5: e45569d1cec9c9e28a921752a3f9c2ba
-      size: 430882
+      md5: c2efb03693f628cf5318fac14ccb77cd
+      size: 430306
     - path: reports/metrics.json
       hash: md5
-      md5: 458c7698bbcf1fae9e848a9edd651b93
+      md5: a091e1a7f1e5306b73cac837f9a1317a
       size: 75
   evaluate:
     cmd: python -m churn.evaluate
     deps:
     - path: data/processed/test_features.parquet
       hash: md5
-      md5: ecd670a0a18219d5893f7f6340d44aa1
-      size: 39356
+      md5: a476944b7383bf6d77e13ab38fe697ba
+      size: 39210
     - path: models/model.pkl
       hash: md5
-      md5: e45569d1cec9c9e28a921752a3f9c2ba
-      size: 430882
+      md5: c2efb03693f628cf5318fac14ccb77cd
+      size: 430306
     - path: src/churn/evaluate.py
       hash: md5
-      md5: 09d02e719e9424db00afa5a6aeb41368
-      size: 983
+      md5: 8831dc474ab7da3a96adf4f0e4952cc8
+      size: 1202
     outs:
     - path: reports/figures/confusion_matrix.png
       hash: md5
-      md5: e48bb507fb0b39d8a994cdee472ef06e
-      size: 16404
+      md5: 010b501cd0777dd65b7809ea7abddeda
+      size: 16685
     - path: reports/figures/roc_curve.png
       hash: md5
-      md5: 0a3b20616a252c2a59d7e93bf8e64b91
-      size: 24584
+      md5: 2fe05099ef2e88197bfeef646afa0299
+      size: 24877
