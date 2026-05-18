@@ -9,28 +9,33 @@ stages:
       size: 977501
     - path: src/churn/data.py
       hash: md5
-      md5: 120b0c2b0413b725cb5402122c5fc3b6
-      size: 1526
+      md5: 2a6168c8ca7dd3089eeac4a381556a42
+      size: 1584
+    params:
+      params.yaml:
+        data.random_state: 42
+        data.target_col: Churn
+        data.test_size: 0.2
     outs:
     - path: data/processed/test.parquet
       hash: md5
-      md5: 65f761cc2484fd6be5fdabb73d959baf
-      size: 32691
+      md5: 4171b973e94d889a4c8543a47e1b8b65
+      size: 32915
     - path: data/processed/train.parquet
       hash: md5
-      md5: 9fe2f7f73aada9425bb8b5d8b6d0e892
-      size: 87078
+      md5: ae9152aa531a70518c61400f7470835b
+      size: 87019
   featurize:
     cmd: python -m churn.features
     deps:
     - path: data/processed/test.parquet
       hash: md5
-      md5: 65f761cc2484fd6be5fdabb73d959baf
-      size: 32691
+      md5: 4171b973e94d889a4c8543a47e1b8b65
+      size: 32915
     - path: data/processed/train.parquet
       hash: md5
-      md5: 9fe2f7f73aada9425bb8b5d8b6d0e892
-      size: 87078
+      md5: ae9152aa531a70518c61400f7470835b
+      size: 87019
     - path: src/churn/features.py
       hash: md5
       md5: 87e880f68540c6f646771b32b59ea613
@@ -38,62 +43,71 @@ stages:
     outs:
     - path: data/processed/test_features.parquet
       hash: md5
-      md5: a476944b7383bf6d77e13ab38fe697ba
-      size: 39210
+      md5: 75c0fa2fa99c198cf6ef04abe8b6f35e
+      size: 39418
     - path: data/processed/train_features.parquet
       hash: md5
-      md5: 45b6628dfe7c357580ad45f678cd2329
-      size: 93751
+      md5: 59c0df8756a9fdef022f78f13b442840
+      size: 93725
   train:
     cmd: python -m churn.train
     deps:
     - path: data/processed/train_features.parquet
       hash: md5
-      md5: 45b6628dfe7c357580ad45f678cd2329
-      size: 93751
-    - path: params.yaml
-      hash: md5
-      md5: 6c09cfb14c2d8d6cca16430de48aa745
-      size: 145
+      md5: 59c0df8756a9fdef022f78f13b442840
+      size: 93725
     - path: src/churn/train.py
       hash: md5
-      md5: 35f59bd3871e4b311269d8cc02f3c48c
-      size: 1919
+      md5: 94ac42119380b6f281e04d5480749525
+      size: 3183
     params:
       params.yaml:
+        logistic.C: 1.0
+        logistic.max_iter: 3000
+        logistic.random_state: 42
         model.learning_rate: 0.1
         model.max_depth: 5
         model.n_estimators: 100
+        model.random_state: 42
+        model.type: gbm
     outs:
     - path: models/model.pkl
       hash: md5
-      md5: c2efb03693f628cf5318fac14ccb77cd
-      size: 430306
-    - path: reports/metrics.json
+      md5: 3255496c0787eced67293a1c99d33286
+      size: 438082
+    - path: reports/run_id.txt
       hash: md5
-      md5: a091e1a7f1e5306b73cac837f9a1317a
-      size: 75
+      md5: 10e24214b13f1383993bd56a9d17bf33
+      size: 32
   evaluate:
     cmd: python -m churn.evaluate
     deps:
     - path: data/processed/test_features.parquet
       hash: md5
-      md5: a476944b7383bf6d77e13ab38fe697ba
-      size: 39210
+      md5: 75c0fa2fa99c198cf6ef04abe8b6f35e
+      size: 39418
     - path: models/model.pkl
       hash: md5
-      md5: c2efb03693f628cf5318fac14ccb77cd
-      size: 430306
+      md5: 3255496c0787eced67293a1c99d33286
+      size: 438082
+    - path: reports/run_id.txt
+      hash: md5
+      md5: 10e24214b13f1383993bd56a9d17bf33
+      size: 32
     - path: src/churn/evaluate.py
       hash: md5
-      md5: 8831dc474ab7da3a96adf4f0e4952cc8
-      size: 1202
+      md5: 986a343cf91578ee598eb9fc5a34c9f8
+      size: 2187
     outs:
     - path: reports/figures/confusion_matrix.png
       hash: md5
-      md5: 010b501cd0777dd65b7809ea7abddeda
-      size: 16685
+      md5: 3ef2d4dd98691458eebe4c2dfaa23fe0
+      size: 15263
     - path: reports/figures/roc_curve.png
       hash: md5
-      md5: 2fe05099ef2e88197bfeef646afa0299
-      size: 24877
+      md5: d5de72ae5743d6e1d0e49f8319b4b4a4
+      size: 24892
+    - path: reports/metrics.json
+      hash: md5
+      md5: 1050a3b09850db6807c7f87b3d9d154f
+      size: 145

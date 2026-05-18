@@ -4,6 +4,10 @@ stages:
     deps:
       - src/churn/data.py
       - data/raw/telco_churn.csv
+    params:
+      - data.test_size
+      - data.target_col
+      - data.random_state
     outs:
       - data/processed/train.parquet
       - data/processed/test.parquet
@@ -23,15 +27,18 @@ stages:
     deps:
       - src/churn/train.py
       - data/processed/train_features.parquet
-      - params.yaml
     params:
+      - model.type
       - model.n_estimators
       - model.max_depth
       - model.learning_rate
+      - model.random_state
+      - logistic.C
+      - logistic.max_iter
+      - logistic.random_state
     outs:
       - models/model.pkl
-    metrics:
-      - reports/metrics.json:
+      - reports/run_id.txt:
           cache: false
 
   evaluate:
@@ -40,6 +47,10 @@ stages:
       - src/churn/evaluate.py
       - models/model.pkl
       - data/processed/test_features.parquet
+      - reports/run_id.txt
+    metrics:
+      - reports/metrics.json:
+          cache: false
     outs:
       - reports/figures/confusion_matrix.png:
           cache: false

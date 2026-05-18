@@ -35,7 +35,11 @@ def prepare() -> None:
         logger.warning("Dropped %d rows with null values", n_dropped)
 
     train_df, test_df = train_test_split(
-        df, test_size=test_size, shuffle=True, random_state=random_state
+        df,
+        test_size=test_size,
+        shuffle=True,
+        random_state=random_state,
+        stratify=df[target_col],
     )
 
     Path("data/processed").mkdir(parents=True, exist_ok=True)
