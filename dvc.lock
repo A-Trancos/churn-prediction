@@ -84,7 +84,7 @@ stages:
       nfiles: 2
     - path: reports/run_ids.json
       hash: md5
-      md5: ab87c43c3315e043d0ae12892bca0500
+      md5: ad7742d96b3f6d2fd7ce2b13743b46c6
       size: 67
   evaluate:
     cmd: python -m churn.evaluate
@@ -100,7 +100,7 @@ stages:
       nfiles: 2
     - path: reports/run_ids.json
       hash: md5
-      md5: ab87c43c3315e043d0ae12892bca0500
+      md5: ad7742d96b3f6d2fd7ce2b13743b46c6
       size: 67
     - path: src/churn/evaluate.py
       hash: md5
