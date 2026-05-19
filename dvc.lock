@@ -58,17 +58,19 @@ stages:
       size: 93725
     - path: src/churn/train.py
       hash: md5
-      md5: 52e643a8aae2c7fe62480b74d917a2af
-      size: 3713
+      md5: 1ed2b83a0224a717b6e3d277028ad549
+      size: 3490
     params:
       params.yaml:
         logistic.C: 1.0
         logistic.max_iter: 3000
         logistic.random_state: 42
-        model.learning_rate: 0.1
-        model.max_depth: 5
-        model.n_estimators: 100
+        model.learning_rate: 0.0017137903620615077
+        model.max_depth: 2
+        model.min_samples_leaf: 2
+        model.n_estimators: 157
         model.random_state: 42
+        model.subsample: 0.8018172533003673
         model.type: gbm
         rf.class_weight: balanced
         rf.max_depth: 10
@@ -77,13 +79,13 @@ stages:
     outs:
     - path: models/
       hash: md5
-      md5: 55520f9eede9db9603ee14d16de42ef5.dir
-      size: 12216779
-      nfiles: 4
+      md5: 66033cea39ea2f08cec00e9b81b83c39.dir
+      size: 255106
+      nfiles: 2
     - path: reports/run_ids.json
       hash: md5
-      md5: 0b81faa5e7f6139d1871722522b44f12
-      size: 161
+      md5: ab87c43c3315e043d0ae12892bca0500
+      size: 67
   evaluate:
     cmd: python -m churn.evaluate
     deps:
@@ -93,13 +95,13 @@ stages:
       size: 39418
     - path: models/
       hash: md5
-      md5: 55520f9eede9db9603ee14d16de42ef5.dir
-      size: 12216779
-      nfiles: 4
+      md5: 66033cea39ea2f08cec00e9b81b83c39.dir
+      size: 255106
+      nfiles: 2
     - path: reports/run_ids.json
       hash: md5
-      md5: 0b81faa5e7f6139d1871722522b44f12
-      size: 161
+      md5: ab87c43c3315e043d0ae12892bca0500
+      size: 67
     - path: src/churn/evaluate.py
       hash: md5
       md5: 06a5b59258f44f01b867ee4110d34503
@@ -107,13 +109,13 @@ stages:
     outs:
     - path: reports/figures/confusion_matrix.png
       hash: md5
-      md5: 3ef2d4dd98691458eebe4c2dfaa23fe0
-      size: 15263
+      md5: 03d6449aa377971bcdb7f3f20604f737
+      size: 13997
     - path: reports/figures/roc_curve.png
       hash: md5
-      md5: d5de72ae5743d6e1d0e49f8319b4b4a4
-      size: 24892
+      md5: 11aea2ecc25120f96eda4c5f728cd957
+      size: 25700
     - path: reports/metrics.json
       hash: md5
-      md5: 1050a3b09850db6807c7f87b3d9d154f
+      md5: c87a82cdd6d363a3ae4f72705cf113a1
       size: 145

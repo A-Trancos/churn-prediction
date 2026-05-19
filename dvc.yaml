@@ -32,6 +32,8 @@ stages:
       - model.n_estimators
       - model.max_depth
       - model.learning_rate
+      - model.subsample
+      - model.min_samples_leaf
       - model.random_state
       - logistic.C
       - logistic.max_iter
