@@ -1,3 +1,4 @@
+import json
 import logging
 import pickle
 from pathlib import Path
@@ -7,7 +8,7 @@ import mlflow
 import mlflow.sklearn
 import pandas as pd
 import yaml
-from sklearn.ensemble import GradientBoostingClassifier
+from sklearn.ensemble import GradientBoostingClassifier, RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import f1_score, roc_auc_score
 from sklearn.utils.class_weight import compute_sample_weight
@@ -70,28 +71,43 @@ def train() -> None:
 
     mlflow.set_experiment("churn-prediction")
 
-    # GBM with balanced sample weights (GradientBoosting has no class_weight param)
+    # GBM — no class_weight param, use sample_weight in fit()
     gbm_params = {k: v for k, v in params["model"].items() if k != "type"}
     gbm = GradientBoostingClassifier(**gbm_params)
     sample_weight = compute_sample_weight("balanced", y_train)
-    gbm_run_id = _train_and_log("gbm", gbm, gbm_params, X_train, y_train, sample_weight)
 
-    # Logistic Regression as baseline with class_weight='balanced'
+    # LR — class_weight='balanced' hardcoded (not a tunable hyperparameter here)
     lr_params = params["logistic"]
     lr = LogisticRegression(**lr_params, class_weight="balanced")
-    lr_run_id = _train_and_log("logistic", lr, lr_params, X_train, y_train)
 
-    run_ids = {"gbm": gbm_run_id, "logistic": lr_run_id}
-    primary = gbm if model_type == "gbm" else lr
+    # RF — class_weight comes directly from params (supports it natively)
+    rf_params = params["rf"]
+    rf = RandomForestClassifier(**rf_params)
+
+    models: dict[str, tuple[Any, dict, Any]] = {
+        "gbm": (gbm, gbm_params, sample_weight),
+        "logistic": (lr, lr_params, None),
+        "rf": (rf, rf_params, None),
+    }
 
     Path("models").mkdir(exist_ok=True)
-    with open("models/model.pkl", "wb") as f:
-        pickle.dump(primary, f)
+    run_ids: dict[str, str] = {}
 
-    # Pass primary run_id to evaluate stage so it can resume and log test metrics
+    for name, (model, log_params, sw) in models.items():
+        run_ids[name] = _train_and_log(name, model, log_params, X_train, y_train, sw)
+        with open(f"models/model_{name}.pkl", "wb") as f:
+            pickle.dump(model, f)
+
+    # Save the primary model as model.pkl for backward compatibility
+    primary_model = models[model_type][0]
+    with open("models/model.pkl", "wb") as f:
+        pickle.dump(primary_model, f)
+
+    # Persist all run_ids + primary so evaluate.py can log test metrics for every model
     Path("reports").mkdir(exist_ok=True)
-    with open("reports/run_id.txt", "w") as f:
-        f.write(run_ids[model_type])
+    run_ids["primary"] = model_type
+    with open("reports/run_ids.json", "w") as f:
+        json.dump(run_ids, f, indent=2)
 
     logger.info("Primary model: %s | run_id: %s", model_type, run_ids[model_type])
 

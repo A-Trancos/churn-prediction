@@ -36,18 +36,22 @@ stages:
       - logistic.C
       - logistic.max_iter
       - logistic.random_state
+      - rf.n_estimators
+      - rf.max_depth
+      - rf.class_weight
+      - rf.random_state
     outs:
-      - models/model.pkl
-      - reports/run_id.txt:
+      - models/
+      - reports/run_ids.json:
           cache: false
 
   evaluate:
     cmd: python -m churn.evaluate
     deps:
       - src/churn/evaluate.py
-      - models/model.pkl
+      - models/
       - data/processed/test_features.parquet
-      - reports/run_id.txt
+      - reports/run_ids.json
     metrics:
       - reports/metrics.json:
           cache: false

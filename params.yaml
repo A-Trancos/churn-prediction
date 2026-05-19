@@ -10,6 +10,12 @@ logistic:
   max_iter: 3000
   random_state: 42
 
+rf:
+  n_estimators: 200
+  max_depth: 10
+  class_weight: balanced
+  random_state: 42
+
 data:
   test_size: 0.2
   target_col: Churn

@@ -58,8 +58,8 @@ stages:
       size: 93725
     - path: src/churn/train.py
       hash: md5
-      md5: 94ac42119380b6f281e04d5480749525
-      size: 3183
+      md5: 52e643a8aae2c7fe62480b74d917a2af
+      size: 3713
     params:
       params.yaml:
         logistic.C: 1.0
@@ -70,15 +70,20 @@ stages:
         model.n_estimators: 100
         model.random_state: 42
         model.type: gbm
+        rf.class_weight: balanced
+        rf.max_depth: 10
+        rf.n_estimators: 200
+        rf.random_state: 42
     outs:
-    - path: models/model.pkl
+    - path: models/
       hash: md5
-      md5: 3255496c0787eced67293a1c99d33286
-      size: 438082
-    - path: reports/run_id.txt
+      md5: 55520f9eede9db9603ee14d16de42ef5.dir
+      size: 12216779
+      nfiles: 4
+    - path: reports/run_ids.json
       hash: md5
-      md5: 10e24214b13f1383993bd56a9d17bf33
-      size: 32
+      md5: 0b81faa5e7f6139d1871722522b44f12
+      size: 161
   evaluate:
     cmd: python -m churn.evaluate
     deps:
@@ -86,18 +91,19 @@ stages:
       hash: md5
       md5: 75c0fa2fa99c198cf6ef04abe8b6f35e
       size: 39418
-    - path: models/model.pkl
+    - path: models/
       hash: md5
-      md5: 3255496c0787eced67293a1c99d33286
-      size: 438082
-    - path: reports/run_id.txt
+      md5: 55520f9eede9db9603ee14d16de42ef5.dir
+      size: 12216779
+      nfiles: 4
+    - path: reports/run_ids.json
       hash: md5
-      md5: 10e24214b13f1383993bd56a9d17bf33
-      size: 32
+      md5: 0b81faa5e7f6139d1871722522b44f12
+      size: 161
     - path: src/churn/evaluate.py
       hash: md5
-      md5: 986a343cf91578ee598eb9fc5a34c9f8
-      size: 2187
+      md5: 06a5b59258f44f01b867ee4110d34503
+      size: 2847
     outs:
     - path: reports/figures/confusion_matrix.png
       hash: md5
