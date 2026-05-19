@@ -1,3 +1,4 @@
+import argparse
 import json
 import logging
 import pickle
@@ -19,6 +20,34 @@ logger = logging.getLogger(__name__)
 def load_params() -> dict:
     with open("params.yaml") as f:
         return yaml.safe_load(f)
+
+
+def _parse_args() -> argparse.Namespace:
+    p = argparse.ArgumentParser(description="Train a churn prediction model.")
+    p.add_argument("--model-type", default=None)
+    p.add_argument("--n-estimators", type=int, default=None)
+    p.add_argument("--max-depth", type=int, default=None)
+    p.add_argument("--learning-rate", type=float, default=None)
+    p.add_argument("--subsample", type=float, default=None)
+    p.add_argument("--min-samples-leaf", type=int, default=None)
+    return p.parse_args()
+
+
+def _apply_cli_overrides(params: dict, args: argparse.Namespace) -> dict:
+    """CLI args override params.yaml when provided — used by mlflow run."""
+    if args.model_type is not None:
+        params["model"]["type"] = args.model_type
+    cli_model_overrides = {
+        "n_estimators": args.n_estimators,
+        "max_depth": args.max_depth,
+        "learning_rate": args.learning_rate,
+        "subsample": args.subsample,
+        "min_samples_leaf": args.min_samples_leaf,
+    }
+    for key, val in cli_model_overrides.items():
+        if val is not None:
+            params["model"][key] = val
+    return params
 
 
 def _train_and_log(
@@ -80,7 +109,8 @@ def _build_model(
 
 
 def train() -> None:
-    params = load_params()
+    args = _parse_args()
+    params = _apply_cli_overrides(load_params(), args)
     model_type = params["model"]["type"]
 
     mlflow.set_tracking_uri("sqlite:///mlflow.db")
@@ -99,7 +129,6 @@ def train() -> None:
     Path("models").mkdir(exist_ok=True)
     with open(f"models/model_{model_type}.pkl", "wb") as f:
         pickle.dump(model, f)
-    # model.pkl kept for backward compatibility with evaluate.py fallback
     with open("models/model.pkl", "wb") as f:
         pickle.dump(model, f)
 

@@ -1,3 +1,4 @@
+import argparse
 import json
 import logging
 from pathlib import Path
@@ -11,7 +12,13 @@ from sklearn.utils.class_weight import compute_sample_weight
 
 logger = logging.getLogger(__name__)
 
-N_TRIALS = 30
+DEFAULT_N_TRIALS = 30
+
+
+def _parse_args() -> argparse.Namespace:
+    p = argparse.ArgumentParser(description="Optuna hyperparameter search for GBM.")
+    p.add_argument("--n-trials", type=int, default=DEFAULT_N_TRIALS)
+    return p.parse_args()
 
 
 def _load_data() -> tuple[pd.DataFrame, pd.Series, pd.DataFrame, pd.Series]:
@@ -54,7 +61,7 @@ def _objective(
     return test_recall
 
 
-def tune() -> None:
+def tune(n_trials: int = DEFAULT_N_TRIALS) -> None:
     mlflow.set_tracking_uri("sqlite:///mlflow.db")
     mlflow.set_experiment("churn-prediction")
 
@@ -66,13 +73,12 @@ def tune() -> None:
         X_train.shape[1],
     )
 
-    # Silence optuna's per-trial INFO noise; results go to MLflow
     optuna.logging.set_verbosity(optuna.logging.WARNING)
 
     study = optuna.create_study(direction="maximize", study_name="gbm-recall")
     study.optimize(
         lambda trial: _objective(trial, X_train, y_train, X_test, y_test),
-        n_trials=N_TRIALS,
+        n_trials=n_trials,
         show_progress_bar=True,
     )
 
@@ -95,4 +101,5 @@ if __name__ == "__main__":
     logging.basicConfig(
         level=logging.INFO, format="%(levelname)s %(name)s: %(message)s"
     )
-    tune()
+    args = _parse_args()
+    tune(n_trials=args.n_trials)
