@@ -16,6 +16,7 @@ dependencies = [
     "matplotlib>=3.8",
     "seaborn>=0.13",
     "jupyter>=1.0",
+    "optuna>=3.0",
 ]
 
 [project.optional-dependencies]
