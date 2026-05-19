@@ -10,4 +10,4 @@ repos:
     rev: v1.10.0
     hooks:
       - id: mypy
-        additional_dependencies: [pandas-stubs, types-PyYAML]
+        additional_dependencies: [pandas-stubs, types-PyYAML, types-requests]
