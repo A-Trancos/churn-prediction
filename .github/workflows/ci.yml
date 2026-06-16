@@ -35,11 +35,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Restore dataset from secret
-        run: |
-          mkdir -p data/raw
-          echo "${{ secrets.TELCO_CSV_B64 }}" | base64 -d > data/raw/telco_churn.csv
-
       - name: Build Docker images
         run: docker compose build
 
