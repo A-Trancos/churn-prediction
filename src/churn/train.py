@@ -1,6 +1,7 @@
 import argparse
 import json
 import logging
+import os
 import pickle
 from pathlib import Path
 from typing import Any
@@ -113,7 +114,9 @@ def train() -> None:
     params = _apply_cli_overrides(load_params(), args)
     model_type = params["model"]["type"]
 
-    mlflow.set_tracking_uri("sqlite:///mlflow.db")
+    mlflow.set_tracking_uri(
+        os.environ.get("MLFLOW_TRACKING_URI", "sqlite:///mlflow.db")
+    )
 
     X_train = pd.read_parquet("data/processed/train_features.parquet")
     y_train = X_train.pop("Churn")

@@ -1,6 +1,7 @@
 import argparse
 import json
 import logging
+import os
 from pathlib import Path
 
 import mlflow
@@ -62,7 +63,9 @@ def _objective(
 
 
 def tune(n_trials: int = DEFAULT_N_TRIALS) -> None:
-    mlflow.set_tracking_uri("sqlite:///mlflow.db")
+    mlflow.set_tracking_uri(
+        os.environ.get("MLFLOW_TRACKING_URI", "sqlite:///mlflow.db")
+    )
     mlflow.set_experiment("churn-prediction")
 
     X_train, y_train, X_test, y_test = _load_data()

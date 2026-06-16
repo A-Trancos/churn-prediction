@@ -1,5 +1,6 @@
 import json
 import logging
+import os
 import pickle
 from pathlib import Path
 
@@ -32,7 +33,9 @@ def _test_metrics(model: ClassifierMixin, X: pd.DataFrame, y: pd.Series) -> dict
 
 
 def evaluate() -> None:
-    mlflow.set_tracking_uri("sqlite:///mlflow.db")
+    mlflow.set_tracking_uri(
+        os.environ.get("MLFLOW_TRACKING_URI", "sqlite:///mlflow.db")
+    )
 
     X_test = pd.read_parquet("data/processed/test_features.parquet")
     y_test = X_test.pop("Churn")

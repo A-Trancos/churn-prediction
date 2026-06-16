@@ -1,0 +1,22 @@
+FROM python:3.10-slim
+
+WORKDIR /app
+
+RUN pip install --no-cache-dir \
+    "fastapi>=0.111" \
+    "uvicorn[standard]>=0.30" \
+    "mlflow>=2.12" \
+    "scikit-learn>=1.4" \
+    "pandas>=2.0" \
+    "pydantic>=2.0"
+
+# Only the API logic and the churn package (features preprocessing) are needed
+COPY api/ api/
+COPY src/ src/
+
+# Make api and churn packages importable without a full install
+ENV PYTHONPATH="/app/src:/app"
+
+EXPOSE 8000
+
+CMD ["uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000"]

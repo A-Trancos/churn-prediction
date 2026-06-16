@@ -65,8 +65,8 @@ stages:
         logistic.C: 1.0
         logistic.max_iter: 3000
         logistic.random_state: 42
-        model.learning_rate: 0.0017137903620615077
-        model.max_depth: 2
+        model.learning_rate: 0.005
+        model.max_depth: 3
         model.min_samples_leaf: 2
         model.n_estimators: 157
         model.random_state: 42
@@ -79,12 +79,12 @@ stages:
     outs:
     - path: models/
       hash: md5
-      md5: 66033cea39ea2f08cec00e9b81b83c39.dir
-      size: 255106
+      md5: e66aa3d9ed300a5b0d8222b55f033875.dir
+      size: 436006
       nfiles: 2
     - path: reports/run_ids.json
       hash: md5
-      md5: ad7742d96b3f6d2fd7ce2b13743b46c6
+      md5: a79e420f00a1c6c30dbd9350dc5eaa0f
       size: 67
   evaluate:
     cmd: python -m churn.evaluate
@@ -95,12 +95,12 @@ stages:
       size: 39418
     - path: models/
       hash: md5
-      md5: 66033cea39ea2f08cec00e9b81b83c39.dir
-      size: 255106
+      md5: e66aa3d9ed300a5b0d8222b55f033875.dir
+      size: 436006
       nfiles: 2
     - path: reports/run_ids.json
       hash: md5
-      md5: ad7742d96b3f6d2fd7ce2b13743b46c6
+      md5: a79e420f00a1c6c30dbd9350dc5eaa0f
       size: 67
     - path: src/churn/evaluate.py
       hash: md5
@@ -109,13 +109,13 @@ stages:
     outs:
     - path: reports/figures/confusion_matrix.png
       hash: md5
-      md5: 03d6449aa377971bcdb7f3f20604f737
-      size: 13997
+      md5: 248d566bdb5012703acc14ca596ae929
+      size: 14872
     - path: reports/figures/roc_curve.png
       hash: md5
-      md5: 11aea2ecc25120f96eda4c5f728cd957
-      size: 25700
+      md5: 902a7c8f2a7253a2a3069e6fbe920d17
+      size: 25519
     - path: reports/metrics.json
       hash: md5
-      md5: c87a82cdd6d363a3ae4f72705cf113a1
-      size: 145
+      md5: 893451a8d53c00277ec016ef95748b6f
+      size: 147
