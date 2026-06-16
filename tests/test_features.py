@@ -11,7 +11,7 @@ def test_featurize_encodes_categoricals():
             "tenure": [1, 24, 60],
         }
     )
-    result = featurize(df, target_col="Churn")
+    result = featurize(df)
     assert "Contract" not in result.columns
     assert result.shape[1] > df.shape[1] - 1  # original cols - Contract + dummies
 
@@ -23,5 +23,5 @@ def test_featurize_keeps_target():
             "gender": ["Male", "Female"],
         }
     )
-    result = featurize(df, target_col="Churn")
+    result = featurize(df)
     assert "Churn" in result.columns

@@ -27,7 +27,7 @@ jobs:
         run: mypy src/
 
       - name: Tests
-        run: pytest --cov=churn --cov-report=term-missing
+        run: pytest --cov=churn --cov-report=term-missing --ignore=tests/integration
 
   integration:
     needs: test
